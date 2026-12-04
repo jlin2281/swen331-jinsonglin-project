@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import unittest
 
-try:  
+try:
     from .maze import Maze
+    from .run_experiments import check_path
     from .search_algorithms import (
+        ALGORITHMS,
         a_star_search,
         breadth_first_search,
         depth_first_search,
@@ -15,7 +17,9 @@ try:
     )
 except ImportError:
     from maze import Maze
+    from run_experiments import check_path
     from search_algorithms import (
+        ALGORITHMS,
         a_star_search,
         breadth_first_search,
         depth_first_search,
@@ -46,8 +50,30 @@ class MazeSolverTests(unittest.TestCase):
         self.assertEqual(greedy.path_cost, 10)
         self.assertEqual(ucs.path_cost, 4)
         self.assertEqual(astar.path_cost, 4)
+        for result in (bfs, greedy, ucs, astar):
+            check_path(maze, result)
+
+    def test_all_methods_handle_a_blocked_goal(self) -> None:
+        maze = Maze("blocked", ("S#G",))
+        for name, search in ALGORITHMS.items():
+            with self.subTest(algorithm=name):
+                result = search(maze)
+                self.assertFalse(result.found)
+                self.assertEqual(result.path, ())
+                self.assertIsNone(result.path_cost)
+                self.assertIsNone(result.path_length)
+                self.assertEqual(result.states_expanded, 1)
+
+    def test_goal_does_not_count_as_expanded(self) -> None:
+        maze = Maze("adjacent", ("SG",))
+        for name, search in ALGORITHMS.items():
+            with self.subTest(algorithm=name):
+                result = search(maze)
+                check_path(maze, result)
+                self.assertTrue(result.found)
+                self.assertEqual(result.path_length, 1)
+                self.assertEqual(result.states_expanded, 1)
 
 
 if __name__ == "__main__":
     unittest.main()
-

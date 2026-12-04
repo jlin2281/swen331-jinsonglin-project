@@ -29,7 +29,9 @@ def _carve_maze(width: int, height: int, seed: int) -> list[list[str]]:
             next_column = column + column_change
             if 1 <= next_row < height - 1 and 1 <= next_column < width - 1:
                 if (next_row, next_column) not in visited:
-                    choices.append((next_row, next_column, row + row_change // 2, column + column_change // 2))
+                    choices.append(
+                        (next_row, next_column, row + row_change // 2, column + column_change // 2)
+                    )
         if not choices:
             stack.pop()
             continue
@@ -87,4 +89,3 @@ def generate_all_mazes() -> None:
 if __name__ == "__main__":
     generate_all_mazes()
     print(f"Created 20 maze files in {MAZE_FOLDER}")
-

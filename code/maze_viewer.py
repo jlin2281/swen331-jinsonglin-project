@@ -31,10 +31,10 @@ class MazeViewer:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.root.title("Maze Solver: Comparing Search Algorithms")
-        self.root.minsize(980, 730)
+        self.root.minsize(720, 520)
         self.maze_files = sorted(MAZE_FOLDER.glob("*.json"))
         if not self.maze_files:
-            raise FileNotFoundError("No maze files were found; run generate_mazes.py first")
+            raise FileNotFoundError("No maze files found. Run python3 code/generate_mazes.py first.")
 
         self.maze_name = tk.StringVar(value=self.maze_files[0].name)
         self.algorithm_name = tk.StringVar(value="A-star Search")
@@ -73,17 +73,20 @@ class MazeViewer:
         board_frame.rowconfigure(0, weight=1)
         self.canvas = tk.Canvas(
             board_frame,
-            width=650,
-            height=650,
+            width=570,
+            height=570,
             background="white",
             highlightthickness=1,
             highlightbackground="#999999",
         )
         self.canvas.grid(row=0, column=0, sticky="nsew")
+        self.canvas.bind("<Configure>", self.draw_maze)
 
         controls = ttk.Frame(main)
         controls.grid(row=1, column=1, sticky="ns")
-        ttk.Label(controls, text="Maze", font=("Helvetica", 11, "bold")).grid(row=0, column=0, sticky="w")
+        ttk.Label(controls, text="Maze", font=("Helvetica", 11, "bold")).grid(
+            row=0, column=0, sticky="w"
+        )
         self.maze_picker = ttk.Combobox(
             controls,
             textvariable=self.maze_name,
@@ -93,7 +96,9 @@ class MazeViewer:
         )
         self.maze_picker.grid(row=1, column=0, sticky="ew", pady=(3, 12))
 
-        ttk.Label(controls, text="Search method", font=("Helvetica", 11, "bold")).grid(row=2, column=0, sticky="w")
+        ttk.Label(controls, text="Search method", font=("Helvetica", 11, "bold")).grid(
+            row=2, column=0, sticky="w"
+        )
         self.algorithm_picker = ttk.Combobox(
             controls,
             textvariable=self.algorithm_name,
@@ -103,14 +108,22 @@ class MazeViewer:
         )
         self.algorithm_picker.grid(row=3, column=0, sticky="ew", pady=(3, 12))
 
-        ttk.Button(controls, text="Solve", command=self.solve_selected_maze).grid(row=4, column=0, sticky="ew", pady=(0, 12))
-        ttk.Label(controls, textvariable=self.status, wraplength=230, justify="left").grid(row=5, column=0, sticky="w", pady=(0, 14))
+        ttk.Button(controls, text="Solve", command=self.solve_selected_maze).grid(
+            row=4, column=0, sticky="ew", pady=(0, 12)
+        )
+        ttk.Label(controls, textvariable=self.status, wraplength=230, justify="left").grid(
+            row=5, column=0, sticky="w", pady=(0, 14)
+        )
 
         metrics_frame = ttk.LabelFrame(controls, text="Run results", padding=10)
         metrics_frame.grid(row=6, column=0, sticky="ew")
         for row, (label, value) in enumerate(self.metrics.items()):
-            ttk.Label(metrics_frame, text=f"{label}:", font=("Helvetica", 10, "bold")).grid(row=row, column=0, sticky="w", pady=2)
-            ttk.Label(metrics_frame, textvariable=value).grid(row=row, column=1, sticky="e", padx=(12, 0), pady=2)
+            ttk.Label(metrics_frame, text=f"{label}:", font=("Helvetica", 10, "bold")).grid(
+                row=row, column=0, sticky="w", pady=2
+            )
+            ttk.Label(metrics_frame, textvariable=value).grid(
+                row=row, column=1, sticky="e", padx=(12, 0), pady=2
+            )
 
         legend = ttk.LabelFrame(controls, text="Legend", padding=10)
         legend.grid(row=7, column=0, sticky="ew", pady=(14, 0))
@@ -140,20 +153,28 @@ class MazeViewer:
         self.metrics["Path cost"].set(str(result.path_cost) if result.found else "-")
         self.metrics["States expanded"].set(str(result.states_expanded))
         self.metrics["Runtime"].set(f"{result.runtime_ms:.3f} ms")
-        self.status.set(f"{result.algorithm} solved {maze.name}.")
+        if result.found:
+            self.status.set(f"{result.algorithm} solved {maze.name}.")
+        else:
+            self.status.set(f"{result.algorithm} found no route in {maze.name}.")
         self.draw_maze()
 
-    def draw_maze(self) -> None:
+    def draw_maze(self, event: tk.Event | None = None) -> None:
         if self.current_maze is None:
             return
         maze = self.current_maze
         self.canvas.delete("all")
-        board_size = 630
-        cell_size = max(14, min(32, board_size // max(maze.width, maze.height)))
+        width = self.canvas.winfo_width()
+        height = self.canvas.winfo_height()
+        if width <= 1 or height <= 1:
+            return
+        cell_size = min((width - 16) // maze.width, (height - 16) // maze.height)
+        if cell_size < 1:
+            return
         grid_width = maze.width * cell_size
         grid_height = maze.height * cell_size
-        left = (650 - grid_width) // 2
-        top = (650 - grid_height) // 2
+        left = (width - grid_width) // 2
+        top = (height - grid_height) // 2
         path_cells = set(self.current_path[1:-1])
 
         for row in range(maze.height):
@@ -193,4 +214,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

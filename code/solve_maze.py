@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import argparse
 
-try:  
+try:
+    from .maze import load_maze
     from .search_algorithms import run_algorithm
 except ImportError:
     from maze import load_maze
@@ -16,6 +17,7 @@ def main() -> None:
     parser.add_argument("maze_file", help="Path to a maze JSON file")
     parser.add_argument("algorithm", help="bfs, dfs, ucs, greedy, or astar")
     arguments = parser.parse_args()
+
     maze = load_maze(arguments.maze_file)
     result = run_algorithm(arguments.algorithm, maze)
     print(f"Maze: {maze.name}")
@@ -32,4 +34,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

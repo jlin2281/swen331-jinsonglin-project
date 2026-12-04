@@ -95,4 +95,3 @@ def load_maze(path: str | Path) -> Maze:
     with maze_path.open(encoding="utf-8") as file:
         data = json.load(file)
     return Maze(name=data["name"], rows=tuple(data["rows"]))
-
