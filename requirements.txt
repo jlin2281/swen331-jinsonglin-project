@@ -1,0 +1,3 @@
+# Requires Python 3.10 or newer.
+# No third-party Python packages are required.
+# The desktop maze viewer uses Tkinter from your Python installation.
